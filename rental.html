@@ -1,228 +1,542 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome to DUMAK</title>
-    <style>
-        :root {
-            --primary-color: #1a252f;
-            --accent-color: #e74c3c;
-            --text-color: #333;
-            --bg-color: #f8f9fa;
-            --card-bg: #ffffff;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Dumak Car Rentals — Fleet & Booking</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            line-height: 1.6;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
 
-        .header {
-            background-color: var(--primary-color);
-            color: #fff;
-            text-align: center;
-            padding: 4rem 2rem;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
+    /* Header */
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 2rem 1.25rem;
+      text-align: center;
+    }
+    header h1 {
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+      margin-bottom: 0.4rem;
+    }
+    header p {
+      color: #cbd5e1;
+      font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+      max-width: 600px;
+      margin: 0 auto;
+    }
 
-        .header h1 {
-            font-size: 3rem;
-            letter-spacing: 2px;
-            margin-bottom: 0.5rem;
-            text-transform: uppercase;
-        }
+    /* Sticky Controls */
+    .controls-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 250, 252, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
 
-        .header p {
-            font-size: 1.2rem;
-            color: #bdc3c7;
-        }
+    .controls {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
 
-        .container {
-            max-width: 1200px;
-            margin: -2rem auto 3rem auto;
-            padding: 0 1.5rem;
-            flex: 1;
-        }
+    .search-box input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      background: #fff;
+      outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
 
-        .services-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-        }
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
 
-        .service-card {
-            background: var(--card-bg);
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            display: flex;
-            flex-direction: column;
-            text-align: center;
-            border-top: 5px solid transparent;
-        }
+    .filter-btn {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 0.5rem 1.1rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
 
-        .service-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
-        }
+    /* Grid */
+    .catalogue {
+      max-width: 1200px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
 
-        /* Distinctive border tags for each service variant */
-        .card-rental { border-top-color: #3498db; }
-        .card-buy { border-top-color: #2ecc71; }
-        .card-mechanic { border-top-color: #f1c40f; }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
 
-        .card-icon {
-            font-size: 4rem;
-            margin: 2rem 0 1rem 0;
-        }
+    .card-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #e2e8f0;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
 
-        .card-content {
-            padding: 1.5rem;
-            flex: 1;
-        }
+    .badge {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(4px);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+    }
 
-        .card-content h2 {
-            font-size: 1.5rem;
-            margin-bottom: 1rem;
-            color: var(--primary-color);
-            text-transform: uppercase;
-        }
+    .card-body {
+      padding: 1.15rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+    .price {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+    }
+    .price span {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
 
-        .card-content p {
-            color: #7f8c8d;
-            font-size: 0.95rem;
-            margin-bottom: 1.5rem;
-        }
+    .specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 0;
+      margin-bottom: 1rem;
+    }
 
-        .btn {
-            display: inline-block;
-            background-color: var(--primary-color);
-            color: white;
-            padding: 0.8rem 2rem;
-            text-decoration: none;
-            border-radius: 25px;
-            font-weight: 600;
-            text-transform: uppercase;
-            font-size: 0.85rem;
-            transition: background-color 0.2s ease;
-            margin-bottom: 2rem;
-            width: 80%;
-            margin-left: auto;
-            margin-right: auto;
-        }
+    .btn {
+      margin-top: auto;
+      width: 100%;
+      min-height: 46px;
+      padding: 0.75rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: var(--primary-hover);
+    }
 
-        /* WhatsApp Floating Action Element with SVG Optimization */
-        .whatsapp-float {
-            position: fixed;
-            bottom: 70px;
-            right: 20px;
-            background-color: #25D366;
-            border-radius: 50%;
-            width: 55px;
-            height: 55px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-            z-index: 999;
-            transition: transform 0.2s ease, background-color 0.2s ease;
-        }
-        
-        .whatsapp-float:hover { 
-            background-color: #20b358; 
-            transform: scale(1.05);
-        }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
 
-        .whatsapp-float svg {
-            width: 32px;
-            height: 32px;
-            fill: white;
-        }
+    /* Booking Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
 
-        .card-rental .btn { background-color: #3498db; }
-        .card-buy .btn { background-color: #2ecc71; }
-        .card-mechanic .btn { background-color: #f1c40f; color: #333; }
+    .modal {
+      background: #fff;
+      border-radius: 18px 18px 0 0;
+      width: 100%;
+      max-width: 500px;
+      padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
 
-        .btn:hover {
-            opacity: 0.9;
-        }
+    .close-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 40px;
+      height: 40px;
+      background: #f1f5f9;
+      border: none;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
 
-        .footer {
-            background-color: var(--primary-color);
-            color: #7f8c8d;
-            text-align: center;
-            padding: 1.5rem;
-            font-size: 0.9rem;
-            margin-top: auto;
-        }
-    </style>
+    .modal h2 {
+      font-size: 1.25rem;
+      padding-right: 2.5rem;
+      margin-bottom: 0.25rem;
+    }
+    .modal-rate {
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    .modal form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .date-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .field-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .modal input, .modal select {
+      padding: 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px;
+      width: 100%;
+    }
+
+    .total-box {
+      background: #f0fdfa;
+      border: 1px solid #ccfbf1;
+      padding: 0.85rem 1rem;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: #115e59;
+    }
+
+    @media (min-width: 640px) {
+      .catalogue {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+      }
+      .modal-overlay {
+        align-items: center;
+        padding: 1rem;
+      }
+      .modal {
+        border-radius: 14px;
+        padding: 1.75rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.5rem;
+      }
+      .search-box {
+        width: 340px;
+      }
+      .catalogue {
+        grid-template-columns: repeat(3, 1fr);
+        padding: 0 1.5rem;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+      }
+    }
+  </style>
 </head>
 <body>
 
-    <header class="header">
-        <h2>DUMAK BUSINESS LLC</h2>
-        <p>Please choose the service you require below</p>
-    </header>
+  <header>
+    <h1>DUMAK BUSINESS Car Rentals</h1>
+    <p>Flexible daily and weekly rentals with unlimited mileage and instant booking.</p>
+  </header>
 
-    <main class="container">
-        <section class="services-grid">
+  <div class="controls-wrapper">
+    <section class="controls">
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Search model, seats, or fuel..." />
+      </div>
+      <div class="filters" id="filterButtons">
+        <button class="filter-btn active" data-category="all">All Fleet</button>
+        <button class="filter-btn" data-category="Economy">Economy</button>
+        <button class="filter-btn" data-category="SUV">SUVs</button>
+        <button class="filter-btn" data-category="Luxury">Luxury</button>
+        <button class="filter-btn" data-category="Van">Vans</button>
+      </div>
+    </section>
+  </div>
 
-            <!-- SERVICE 1: CAR RENTAL -->
-            <div class="service-card card-rental">
-                <div class="card-icon">🚗</div>
-                <div class="card-content">
-                    <h2>Car Rental</h2>
-                    <p>Need a temporary ride? Choose from our diverse fleet of well-maintained vehicles</p>
-                </div>
-                <a href="/Car-business/ForRent" class="btn">Rent a Car</a>
+  <main class="catalogue" id="carGrid"></main>
+
+  <!-- Rental Booking Modal -->
+  <div class="modal-overlay" id="bookingModal">
+    <div class="modal">
+      <button class="close-btn" id="closeModal" aria-label="Close">&times;</button>
+      <h2 id="modalTitle">Reserve Vehicle</h2>
+      <div class="modal-rate" id="modalRate">$55 / day</div>
+
+      <form id="bookingForm">
+        <div class="field-group">
+          <label for="pickupLoc">Pickup Location</label>
+          <select id="pickupLoc" required>
+            <option value="Airport Terminal">Airport Terminal (DFW / DAL)</option>
+            <option value="Downtown Branch">Downtown City Branch</option>
+            <option value="Northside Plaza">Northside Plaza</option>
+          </select>
+        </div>
+
+        <div class="date-row">
+          <div class="field-group">
+            <label for="pickupDate">Pickup Date</label>
+            <input type="date" id="pickupDate" required />
+          </div>
+          <div class="field-group">
+            <label for="returnDate">Return Date</label>
+            <input type="date" id="returnDate" required />
+          </div>
+        </div>
+
+        <div class="total-box">
+          <span id="daysLabel">Estimated Total (1 day)</span>
+          <span id="totalPrice">$55</span>
+        </div>
+
+        <input type="text" placeholder="Driver Full Name" required />
+        <input type="email" placeholder="Email Address" required />
+        <input type="tel" placeholder="Phone Number" required />
+        <button type="submit" class="btn">Confirm Reservation</button>
+      </form>
+    </div>
+  </div>
+
+    <script>
+    const fleet = [
+      { id: 1, title: "Toyota Corolla LE", category: "Economy", dailyRate: 45, seats: "5 Seats", bags: "2 Bags", transmission: "Auto", image: "https://unsplash.com" },
+      { id: 2, title: "Toyota RAV4 AWD", category: "SUV", dailyRate: 68, seats: "5 Seats", bags: "4 Bags", transmission: "Auto", image: "https://unsplash.com" },
+      { id: 3, title: "BMW 5 Series", category: "Luxury", dailyRate: 115, seats: "5 Seats", bags: "3 Bags", transmission: "Auto", image: "https://unsplash.com" },
+      { id: 4, title: "Chrysler Pacifica", category: "Van", dailyRate: 85, seats: "7 Seats", bags: "5 Bags", transmission: "Auto", image: "https://unsplash.com" },
+      { id: 5, title: "Honda Civic Sedan", category: "Economy", dailyRate: 48, seats: "5 Seats", bags: "2 Bags", transmission: "Auto", image: "https://unsplash.com" },
+      { id: 6, title: "Chevrolet Tahoe 4WD", category: "SUV", dailyRate: 105, seats: "8 Seats", bags: "5 Bags", transmission: "Auto", image: "https://unsplash.com" }
+    ];
+
+    const grid = document.getElementById("carGrid");
+    const searchInput = document.getElementById("searchInput");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const modal = document.getElementById("bookingModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalRate = document.getElementById("modalRate");
+    const pickupDate = document.getElementById("pickupDate");
+    const returnDate = document.getElementById("returnDate");
+    const daysLabel = document.getElementById("daysLabel");
+    const totalPrice = document.getElementById("totalPrice");
+
+    let activeCategory = "all";
+    let selectedDailyRate = 0;
+
+    // Set default dates (today & tomorrow)
+    const today = new Date();
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const fmt = (d) => d.toISOString().split("T")[0];
+
+    pickupDate.min = fmt(today);
+    pickupDate.value = fmt(today);
+    returnDate.min = fmt(tomorrow);
+    returnDate.value = fmt(tomorrow);
+
+    function calculateTotal() {
+      const start = new Date(pickupDate.value);
+      const end = new Date(returnDate.value);
+      const diff = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+      const days = diff > 0 ? diff : 1;
+      daysLabel.textContent = `Estimated Total (${days} ${days === 1 ? "day" : "days"})`;
+      totalPrice.textContent = `$${days * selectedDailyRate}`;
+    }
+
+    pickupDate.addEventListener("change", () => {
+      if (returnDate.value <= pickupDate.value) {
+        const nextDay = new Date(pickupDate.value);
+        nextDay.setDate(nextDay.getDate() + 1);
+        returnDate.value = fmt(nextDay);
+      }
+      calculateTotal();
+    });
+    returnDate.addEventListener("change", calculateTotal);
+
+    function renderFleet() {
+      const term = searchInput.value.toLowerCase();
+      const filtered = fleet.filter(car => {
+        const matchesCat = activeCategory === "all" || car.category === activeCategory;
+        const matchesSearch = car.title.toLowerCase().includes(term) || car.seats.toLowerCase().includes(term);
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">No rental cars match your search. Try clearing your filters.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(car => `
+        <article class="card">
+          <div class="card-img-wrap">
+            <span class="badge">${car.category}</span>
+            <img src="${car.image}" alt="${car.title}" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">${car.title}</h2>
+            <div class="price">$${car.dailyRate} <span>/ day</span></div>
+            <div class="specs">
+              <span>${car.seats}</span>
+              <span>•</span>
+              <span>${car.bags}</span>
+              <span>•</span>
+              <span>${car.transmission}</span>
             </div>
+            <button class="btn" onclick="openBooking('${car.title}', ${car.dailyRate})">Rent Now</button>
+          </div>
+        </article>
+      `).join("");
+    }
 
-            <!-- SERVICE 2: BUY A CAR -->
-            <div class="service-card card-buy">
-                <div class="card-icon">🔑</div>
-                <div class="card-content">
-                    <h2>Buy a Car</h2>
-                    <p>Explore our inventory of pre-owned vehicles to fit your budget.</p>
-                </div>
-                <a href="/Car-business/ForSale" class="btn">Browse Catalog</a>
-            </div>
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.category;
+        renderFleet();
+      });
+    });
 
-            <!-- SERVICE 3: MECHANIC SHOP -->
-            <div class="service-card card-mechanic">
-                <div class="card-icon">🔧</div>
-                <div class="card-content">
-                    <h2>Mechanic Shop</h2>
-                    <p>Experiencing vehicle trouble? Trust our technician team for routine maintenance, swift diagnostics, and auto repairs.</p>
-                </div>
-                <a href="/Car-business/Mechanic" class="btn">Book Repair</a>
-            </div>
+    searchInput.addEventListener("input", renderFleet);
 
-        </section>
-    </main>
+    function openBooking(title, rate) {
+      selectedDailyRate = rate;
+      modalTitle.textContent = title;
+      modalRate.textContent = `$${rate} / day`;
+      calculateTotal();
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
 
-    <!-- Embedded WhatsApp SVG Graphic Link Element -->
-    <a class="whatsapp-float" href="https://wa.me" target="_blank" rel="noopener noreferrer" title="Chat on WhatsApp">
-        <svg xmlns="http://w3.org" viewBox="0 0 448 512">
-            <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7 .9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z"/>
-        </svg>
-    </a>
+    function closeModal() {
+      modal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
 
-    <footer class="footer">
-        <p>&copy; 2026 DUMAK. All Rights Reserved.</p>
-    </footer>
+    document.getElementById("closeModal").onclick = closeModal;
+    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+    document.getElementById("bookingForm").onsubmit = (e) => {
+      e.preventDefault();
+      alert(`Reservation confirmed for ${modalTitle.textContent}! Total: ${totalPrice.textContent}`);
+      closeModal();
+      e.target.reset();
+    };
 
+    renderFleet();
+  </script>
 </body>
 </html>
