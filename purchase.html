@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DUMAK BUSINESS Auto Sales Catalogue</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* Header */
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 2rem 1.25rem;
+      text-align: center;
+    }
+    header h1 {
+      font-size: clamp(1.5rem, 4vw, 2.25rem);
+      margin-bottom: 0.4rem;
+    }
+    header p {
+      color: #cbd5e1;
+      font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Sticky Mobile & Laptop Controls */
+    .controls-wrapper {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(248, 250, 252, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .controls {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.85rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    /* 16px font prevents automatic zoom on iPhones */
+    .search-box input {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      background: #fff;
+      outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+
+    /* Swipeable horizontal pills on phones */
+    .filters {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-btn {
+      flex: 0 0 auto;
+      min-height: 40px;
+      padding: 0.5rem 1.1rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Responsive Grid: 1 col on phone, 2 on tablet, 3 on laptop */
+    .catalogue {
+      max-width: 1200px;
+      margin: 1.5rem auto 3rem;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card-img-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #e2e8f0;
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(4px);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+    }
+
+    .card-body {
+      padding: 1.15rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+    }
+    .price {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #059669;
+      margin-bottom: 0.75rem;
+    }
+    .specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.75rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 0;
+      margin-bottom: 1rem;
+    }
+
+    .btn {
+      margin-top: auto;
+      width: 100%;
+      min-height: 46px;
+      padding: 0.75rem;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+
+    /* Bottom-sheet Modal on Phone, Centered Modal on Laptop */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 18px 18px 0 0;
+      width: 100%;
+      max-width: 500px;
+      padding: 1.5rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 40px;
+      height: 40px;
+      background: #f1f5f9;
+      border: none;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal h2 {
+      font-size: 1.25rem;
+      padding-right: 2.5rem;
+      margin-bottom: 0.35rem;
+    }
+    .modal p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .modal form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .modal input, .modal textarea {
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    /* Tablet Breakpoint */
+    @media (min-width: 640px) {
+      .catalogue {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+      }
+      .modal-overlay {
+        align-items: center;
+        padding: 1rem;
+      }
+      .modal {
+        border-radius: 14px;
+        padding: 1.75rem;
+      }
+    }
+
+    /* Laptop & Desktop Breakpoint */
+    @media (min-width: 1024px) {
+      .controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.5rem;
+      }
+      .search-box {
+        width: 340px;
+      }
+      .catalogue {
+        grid-template-columns: repeat(3, 1fr);
+        padding: 0 1.5rem;
+      }
+      .card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>DUMAK BUSINESS Auto Sales</h1>
+    <p>Browse our certified pre-owned and new inventory</p>
+  </header>
+
+  <div class="controls-wrapper">
+    <section class="controls">
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Search make, model, or fuel..." />
+      </div>
+      <div class="filters" id="filterButtons">
+        <button class="filter-btn active" data-category="all">All Vehicles</button>
+        <button class="filter-btn" data-category="SUV">SUVs</button>
+        <button class="filter-btn" data-category="Sedan">Sedans</button>
+        <button class="filter-btn" data-category="Truck">Trucks</button>
+        <button class="filter-btn" data-category="Electric">Electric</button>
+      </div>
+    </section>
+  </div>
+
+  <main class="catalogue" id="carGrid"></main>
+
+  <!-- Responsive Inquiry Modal -->
+  <div class="modal-overlay" id="inquiryModal">
+    <div class="modal">
+      <button class="close-btn" id="closeModal" aria-label="Close">&times;</button>
+      <h2 id="modalTitle">Inquire About Vehicle</h2>
+      <p>Schedule a test drive or request a full vehicle history report.</p>
+      <form id="inquiryForm">
+        <input type="text" placeholder="Your Full Name" required />
+        <input type="email" placeholder="Email Address" required />
+        <input type="tel" placeholder="Phone Number" required />
+        <textarea rows="3" placeholder="Preferred test-drive date or questions..."></textarea>
+        <button type="submit" class="btn">Send Inquiry</button>
+      </form>
+    </div>
+  </div>
+
+    <script>
+    const cars = [
+      { id: 1, title: "2024 Toyota RAV4 Hybrid XLE", category: "SUV", price: "$34,500", mileage: "12,400 mi", transmission: "Automatic", fuel: "Hybrid", image: "https://unsplash.com" },
+      { id: 2, title: "2023 Tesla Model 3 Long Range", category: "Electric", price: "$31,900", mileage: "18,200 mi", transmission: "Single-Speed", fuel: "Electric", image: "https://unsplash.com" },
+      { id: 3, title: "2023 Ford F-150 Lariat 4WD", category: "Truck", price: "$46,800", mileage: "22,150 mi", transmission: "Automatic", fuel: "Gasoline", image: "https://unsplash.com" },
+      { id: 4, title: "2024 Honda Accord Touring", category: "Sedan", price: "$32,200", mileage: "8,900 mi", transmission: "CVT", fuel: "Hybrid", image: "https://unsplash.com" },
+      { id: 5, title: "2022 BMW X5 xDrive40i", category: "SUV", price: "$44,950", mileage: "29,400 mi", transmission: "Automatic", fuel: "Gasoline", image: "https://unsplash.com" },
+      { id: 6, title: "2023 Hyundai Ioniq 5 SEL", category: "Electric", price: "$33,400", mileage: "14,600 mi", transmission: "Single-Speed", fuel: "Electric", image: "https://unsplash.com" }
+    ];
+
+    const grid = document.getElementById("carGrid");
+    const searchInput = document.getElementById("searchInput");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+    const modal = document.getElementById("inquiryModal");
+    const modalTitle = document.getElementById("modalTitle");
+
+    let activeCategory = "all";
+
+    function renderCars() {
+      const term = searchInput.value.toLowerCase();
+      const filtered = cars.filter(car => {
+        const matchesCat = activeCategory === "all" || car.category === activeCategory;
+        const matchesSearch = car.title.toLowerCase().includes(term) || car.fuel.toLowerCase().includes(term);
+        return matchesCat && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state">No vehicles match your search. Try clearing your filters.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(car => `
+        <article class="card">
+          <div class="card-img-wrap">
+            <span class="badge">${car.category}</span>
+            <img src="${car.image}" alt="${car.title}" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <h2 class="card-title">${car.title}</h2>
+            <div class="price">${car.price}</div>
+            <div class="specs">
+              <span>${car.mileage}</span>
+              <span>•</span>
+              <span>${car.transmission}</span>
+              <span>•</span>
+              <span>${car.fuel}</span>
+            </div>
+            <button class="btn" onclick="openModal('${car.title}')">Inquire / Test Drive</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeCategory = btn.dataset.category;
+        renderCars();
+      });
+    });
+
+    searchInput.addEventListener("input", renderCars);
+
+    function openModal(carTitle) {
+      modalTitle.textContent = carTitle;
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("closeModal").onclick = closeModal;
+    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+    document.getElementById("inquiryForm").onsubmit = (e) => {
+      e.preventDefault();
+      alert("Inquiry sent! Our team will reach out shortly.");
+      closeModal();
+      e.target.reset();
+    };
+
+    renderCars();
+  </script>
+</body>
+</html>
