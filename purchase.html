@@ -133,11 +133,14 @@
     }
 
     .card-img-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 10;
-      background: #e2e8f0;
-    }
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #e2e8f0;
+  user-select: none;
+  touch-action: pan-y; 
+}
+
     .card-img-wrap img {
       width: 100%;
       height: 100%;
@@ -353,43 +356,112 @@
       </form>
     </div>
   </div>
+<script>
+  const cars = [
+    {
+      id: 1,
+      title: "2014 Nissan Rogue",
+      category: "SUV",
+      price: "$6,500",
+      mileage: "134,400 mi",
+      transmission: "Automatic",
+      fuel: "Gasoline",
+      images: [
+        "https://imgur.com/S6ek6MZ.jpg",
+        "https://imgur.com/muRpol6.jpg",
+          "https://imgur.com"
+      ]
+    },
+    {
+      id: 2,
+      title: "2014 Hyundai Elantra GT",
+      category: "Hatchback",
+      price: "$6,900",
+      mileage: "245,200 mi",
+      transmission: "Automatic",
+      fuel: "Gasoline",
+      images: [
+        "https://imgur.com/0KxqfBV.jpg"
+      ]
+    },
+    {
+      id: 3,
+      title: "2023 Ford F-150 Lariat 4WD",
+      category: "Truck",
+      price: "$46,800",
+      mileage: "22,150 mi",
+      transmission: "Automatic",
+      fuel: "Gasoline",
+      images: ["https://placehold.co"]
+    },
+    {
+      id: 4,
+      title: "2024 Honda Accord Touring",
+      category: "Sedan",
+      price: "$32,200",
+      mileage: "8,900 mi",
+      transmission: "CVT",
+      fuel: "Hybrid",
+      images: ["https://placehold.co"]
+    },
+    {
+      id: 5,
+      title: "2022 BMW X5 xDrive40i",
+      category: "SUV",
+      price: "$44,950",
+      mileage: "29,400 mi",
+      transmission: "Automatic",
+      fuel: "Gasoline",
+      images: ["https://placehold.co"]
+    },
+    {
+      id: 6,
+      title: "2023 Hyundai Ioniq 5 SEL",
+      category: "Electric",
+      price: "$33,400",
+      mileage: "14,600 mi",
+      transmission: "Single-Speed",
+      fuel: "Electric",
+      images: ["https://placehold.co"]
+    }
+  ];
 
-    <script>
-    const cars = [
-      { id: 1, title: "2014 Nissan Rogue", category: "SUV", price: "$6,500", mileage: "134,400 mi", transmission: "Automatic", fuel: "Hybrid", image: "https://imgur.com/S6ek6MZ.jpg" },
-      { id: 2, title: "HYNDAI", category: "Electric", price: "$31,900", mileage: "245,200 mi", transmission: "Single-Speed", fuel: "Electric", image: "https://imgur.com/0KxqfBV.jpg" },
-      { id: 3, title: "2023 Ford F-150 Lariat 4WD", category: "Truck", price: "$46,800", mileage: "22,150 mi", transmission: "Automatic", fuel: "Gasoline", image: "https://unsplash.com" },
-      { id: 4, title: "2024 Honda Accord Touring", category: "Sedan", price: "$32,200", mileage: "8,900 mi", transmission: "CVT", fuel: "Hybrid", image: "https://unsplash.com" },
-      { id: 5, title: "2022 BMW X5 xDrive40i", category: "SUV", price: "$44,950", mileage: "29,400 mi", transmission: "Automatic", fuel: "Gasoline", image: "https://unsplash.com" },
-      { id: 6, title: "2023 Hyundai Ioniq 5 SEL", category: "Electric", price: "$33,400", mileage: "14,600 mi", transmission: "Single-Speed", fuel: "Electric", image: "https://unsplash.com" }
-    ];
+  const grid = document.getElementById("carGrid");
+  const searchInput = document.getElementById("searchInput");
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const modal = document.getElementById("inquiryModal");
+  const modalTitle = document.getElementById("modalTitle");
 
-    const grid = document.getElementById("carGrid");
-    const searchInput = document.getElementById("searchInput");
-    const filterBtns = document.querySelectorAll(".filter-btn");
-    const modal = document.getElementById("inquiryModal");
-    const modalTitle = document.getElementById("modalTitle");
+  let activeCategory = "all";
+  const slideIndex = {}; // Tracks current photo index for each car
 
-    let activeCategory = "all";
+  function renderCars() {
+    const term = searchInput.value.toLowerCase();
+    const filtered = cars.filter(car => {
+      const matchesCat = activeCategory === "all" || car.category === activeCategory;
+      const matchesSearch = car.title.toLowerCase().includes(term) || car.fuel.toLowerCase().includes(term);
+      return matchesCat && matchesSearch;
+    });
 
-    function renderCars() {
-      const term = searchInput.value.toLowerCase();
-      const filtered = cars.filter(car => {
-        const matchesCat = activeCategory === "all" || car.category === activeCategory;
-        const matchesSearch = car.title.toLowerCase().includes(term) || car.fuel.toLowerCase().includes(term);
-        return matchesCat && matchesSearch;
-      });
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty-state">No vehicles match your search. Try clearing your filters.</div>`;
+      return;
+    }
 
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">No vehicles match your search. Try clearing your filters.</div>`;
-        return;
-      }
+    grid.innerHTML = filtered.map(car => {
+      const idx = slideIndex[car.id] || 0;
+      const hasMultiple = car.images.length > 1;
 
-      grid.innerHTML = filtered.map(car => `
+      return `
         <article class="card">
-          <div class="card-img-wrap">
+          <div class="card-img-wrap" data-car-id="${car.id}">
             <span class="badge">${car.category}</span>
-            <img src="${car.image}" alt="${car.title}" loading="lazy" />
+            <img id="car-img-${car.id}" src="${car.images[idx]}" alt="${car.title}" loading="lazy" />
+            ${hasMultiple ? `
+              <button class="nav-arrow prev" onclick="changeSlide(${car.id}, -1)" aria-label="Previous">&#10094;</button>
+              <button class="nav-arrow next" onclick="changeSlide(${car.id}, 1)" aria-label="Next">&#10095;</button>
+              <span class="photo-count" id="car-count-${car.id}">${idx + 1} / ${car.images.length}</span>
+            ` : ""}
           </div>
           <div class="card-body">
             <h2 class="card-title">${car.title}</h2>
@@ -404,41 +476,76 @@
             <button class="btn" onclick="openModal('${car.title}')">Inquire / Test Drive</button>
           </div>
         </article>
-      `).join("");
-    }
+      `;
+    }).join("");
+  }
 
-    filterBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        filterBtns.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeCategory = btn.dataset.category;
-        renderCars();
-      });
+  function changeSlide(carId, step) {
+    const car = cars.find(c => c.id === carId);
+    if (!car || car.images.length <= 1) return;
+
+    const total = car.images.length;
+    const current = slideIndex[carId] || 0;
+    const next = (current + step + total) % total;
+    slideIndex[carId] = next;
+
+    document.getElementById(`car-img-${carId}`).src = car.images[next];
+    document.getElementById(`car-count-${carId}`).textContent = `${next + 1} / ${total}`;
+  }
+
+  filterBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCategory = btn.dataset.category;
+      renderCars();
     });
+  });
 
-    searchInput.addEventListener("input", renderCars);
+  searchInput.addEventListener("input", renderCars);
 
-    function openModal(carTitle) {
-      modalTitle.textContent = carTitle;
-      modal.classList.add("open");
-      document.body.style.overflow = "hidden";
+  function openModal(carTitle) {
+    modalTitle.textContent = carTitle;
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeModal() {
+    modal.classList.remove("open");
+    document.body.style.overflow = "";
+  }
+
+  document.getElementById("closeModal").onclick = closeModal;
+  modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+  document.getElementById("inquiryForm").onsubmit = (e) => {
+    e.preventDefault();
+    alert("Inquiry sent! Our team will reach out shortly.");
+    closeModal();
+    e.target.reset();
+  };
+
+  // Mobile Touch Swipe for Car Photos
+  let touchStartX = 0;
+
+  grid.addEventListener("touchstart", (e) => {
+    const wrap = e.target.closest(".card-img-wrap");
+    if (!wrap) return;
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  grid.addEventListener("touchend", (e) => {
+    const wrap = e.target.closest(".card-img-wrap");
+    if (!wrap) return;
+
+    const diffX = touchStartX - e.changedTouches[0].screenX;
+    if (Math.abs(diffX) > 40) {
+      const carId = Number(wrap.dataset.carId);
+      changeSlide(carId, diffX > 0 ? 1 : -1);
     }
+  }, { passive: true });
 
-    function closeModal() {
-      modal.classList.remove("open");
-      document.body.style.overflow = "";
-    }
+  renderCars();
+</script>
 
-    document.getElementById("closeModal").onclick = closeModal;
-    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
-    document.getElementById("inquiryForm").onsubmit = (e) => {
-      e.preventDefault();
-      alert("Inquiry sent! Our team will reach out shortly.");
-      closeModal();
-      e.target.reset();
-    };
-
-    renderCars();
-  </script>
 </body>
 </html>
