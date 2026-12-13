@@ -444,7 +444,6 @@
 
   let activeCategory = "all";
   const slideIndex = {}; // Tracks current photo index for each car
-
   function renderCars() {
     const term = searchInput.value.toLowerCase();
     const filtered = cars.filter(car => {
@@ -468,8 +467,8 @@
             <span class="badge">${car.category}</span>
             <img id="car-img-${car.id}" src="${car.images[idx]}" alt="${car.title}" loading="lazy" />
             ${hasMultiple ? `
-              <button class="nav-arrow prev" onclick="changeSlide(${car.id}, -1)" aria-label="Previous">&#10094;</button>
-              <button class="nav-arrow next" onclick="changeSlide(${car.id}, 1)" aria-label="Next">&#10095;</button>
+              <button class="nav-arrow prev" onclick="changeSlide(${car.id}, -1)" aria-label="Previous">❮</button>
+              <button class="nav-arrow next" onclick="changeSlide(${car.id}, 1)" aria-label="Next">❯</button>
               <span class="photo-count" id="car-count-${car.id}">${idx + 1} / ${car.images.length}</span>
             ` : ""}
           </div>
@@ -483,7 +482,7 @@
               <span>•</span>
               <span>${car.fuel}</span>
             </div>
-            <button class="btn" onclick="openModal('${car.title}')">Inquire / Test Drive</button>
+            <button class="btn" onclick="openModal(${car.id})">Inquire / Test Drive</button>
           </div>
         </article>
       `;
@@ -514,8 +513,13 @@
 
   searchInput.addEventListener("input", renderCars);
 
-  function openModal(carTitle) {
-    modalTitle.textContent = carTitle;
+  let selectedCar = null;
+
+  function openModal(carId) {
+    selectedCar = cars.find(c => c.id === carId);
+    if (!selectedCar) return;
+
+    modalTitle.textContent = `${selectedCar.title} (${selectedCar.price})`;
     modal.classList.add("open");
     document.body.style.overflow = "hidden";
   }
@@ -527,9 +531,26 @@
 
   document.getElementById("closeModal").onclick = closeModal;
   modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+
   document.getElementById("inquiryForm").onsubmit = (e) => {
     e.preventDefault();
-    alert("Inquiry sent! Our team will reach out shortly.");
+    const [nameInput, emailInput, phoneInput, msgInput] = e.target.elements;
+
+    const carDetails = selectedCar
+      ? `${selectedCar.title} | ${selectedCar.price} | ${selectedCar.mileage} | ${selectedCar.transmission} | ${selectedCar.fuel}`
+      : modalTitle.textContent;
+
+    const text =
+      `Vehicle: ${carDetails}\n` +
+      `Name: ${nameInput.value.trim()}\n` +
+      `Email: ${emailInput.value.trim()}\n` +
+      `Phone: ${phoneInput.value.trim()}\n` +
+      `Notes: ${msgInput.value.trim() || "None"}`;
+
+    const whatsappNumber = "18175551234"; // Digits only, with country code
+    const url = `https://wa.me{whatsappNumber}?text=${encodeURIComponent(text)}`;
+
+    window.open(url, "_blank", "noopener");
     closeModal();
     e.target.reset();
   };
@@ -556,6 +577,7 @@
 
   renderCars();
 </script>
+
 
 </body>
 </html>
