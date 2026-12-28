@@ -356,7 +356,7 @@
 
   <main class="catalogue" id="carGrid"></main>
 
-   <!-- Rental Booking Modal -->
+    <!-- Rental Booking Modal -->
   <div class="modal-overlay" id="bookingModal">
     <div class="modal">
       <button class="close-btn" id="closeModal" aria-label="Close">&times;</button>
@@ -390,15 +390,18 @@
           <span id="totalPrice">$350</span>
         </div>
 
-        <input type="text" placeholder="Driver Full Name" required />
-        <input type="email" placeholder="Email Address" required />
-        <input type="tel" placeholder="Phone Number" required />
-        <button type="submit" class="btn">Confirm Weekly Reservation</button>
+        <input type="text" id="driverName" placeholder="Driver Full Name" required />
+        <input type="email" id="driverEmail" placeholder="Email Address" required />
+        <input type="tel" id="driverPhone" placeholder="Phone Number" required />
+        <button type="submit" class="btn">Send Reservation via WhatsApp</button>
       </form>
     </div>
   </div>
 
   <script>
+    // 1. REPLACE WITH YOUR WHATSAPP NUMBER (Country code + number, digits only, e.g. "18175551234")
+    const BUSINESS_WHATSAPP = "18175550199";
+
     const fleet = [
       { id: 1, title: "Nissan Rogue", category: "SUV", weeklyRate: 350, seats: "5 Seats", bags: "4 Bags", transmission: "Auto", image: "https://imgur.com" },
       { id: 2, title: "Ford Taurus", category: "Economy", weeklyRate: 300, seats: "5 Seats", bags: "2 Bags", transmission: "Auto", image: "https://imgur.com" },
@@ -423,7 +426,6 @@
     let activeCategory = "all";
     let selectedWeeklyRate = 0;
 
-    // Helper to add days cleanly without timezone shift issues
     function addDays(dateStr, days) {
       const [y, m, d] = dateStr.split("-").map(Number);
       const date = new Date(y, m - 1, d);
@@ -434,7 +436,6 @@
       return `${yy}-${mm}-${dd}`;
     }
 
-    // Set default dates (today & +7 days for 1 week)
     const now = new Date();
     const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     const nextWeekStr = addDays(todayStr, 7);
@@ -444,12 +445,15 @@
     returnDate.min = nextWeekStr;
     returnDate.value = nextWeekStr;
 
-    function calculateTotal() {
+    function getWeeksCount() {
       const start = new Date(pickupDate.value + "T00:00:00");
       const end = new Date(returnDate.value + "T00:00:00");
       const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
-      const weeks = diffDays > 0 ? Math.ceil(diffDays / 7) : 1;
+      return diffDays > 0 ? Math.ceil(diffDays / 7) : 1;
+    }
 
+    function calculateTotal() {
+      const weeks = getWeeksCount();
       weeksLabel.textContent = `Estimated Total (${weeks} ${weeks === 1 ? "week" : "weeks"})`;
       totalPrice.textContent = `$${weeks * selectedWeeklyRate}`;
     }
@@ -535,7 +539,30 @@
 
     document.getElementById("bookingForm").onsubmit = (e) => {
       e.preventDefault();
-      alert(`Weekly reservation confirmed for ${modalTitle.textContent}! Total: ${totalPrice.textContent}`);
+
+      const weeks = getWeeksCount();
+      const location = document.getElementById("pickupLoc").value;
+      const name = document.getElementById("driverName").value.trim();
+      const email = document.getElementById("driverEmail").value.trim();
+      const phone = document.getElementById("driverPhone").value.trim();
+
+      const message =
+        `*NEW WEEKLY RENTAL RESERVATION — DUMAK*\n\n` +
+        `*Vehicle:* ${modalTitle.textContent}\n` +
+        `*Rate:* $${selectedWeeklyRate} / week\n` +
+        `*Pickup Location:* ${location}\n` +
+        `*Pickup Date:* ${pickupDate.value}\n` +
+        `*Return Date:* ${returnDate.value}\n` +
+        `*Duration:* ${weeks} ${weeks === 1 ? "week" : "weeks"}\n` +
+        `*Estimated Total:* ${totalPrice.textContent}\n\n` +
+        `*Driver Details:*\n` +
+        `• Name: ${name}\n` +
+        `• Phone: ${phone}\n` +
+        `• Email: ${email}`;
+
+      const whatsappURL = `https://wa.me{BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappURL, "_blank");
+
       closeModal();
       e.target.reset();
       pickupDate.value = todayStr;
