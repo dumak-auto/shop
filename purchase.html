@@ -558,8 +558,9 @@
       `Phone: ${phoneInput.value.trim()}\n` +
       `Notes: ${msgInput.value.trim() || "None"}`;
 
-    const whatsappNumber = "18175551234"; // Digits only, with country code
-    const url = `https://wa.me{whatsappNumber}?text=${encodeURIComponent(text)}`;
+    const whatsappURL = "https://wa.me/18176779617?text=" + encodeURIComponent(text);
+window.open(whatsappURL, "_blank");
+
 
     window.open(url, "_blank", "noopener");
     closeModal();
