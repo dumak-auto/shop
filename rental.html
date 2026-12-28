@@ -399,7 +399,6 @@
   </div>
 
   <script>
-    // 1. REPLACE WITH YOUR WHATSAPP NUMBER (Country code + number, digits only, e.g. "18175551234")
     const BUSINESS_WHATSAPP = "18176779617";
 
     const fleet = [
@@ -557,8 +556,9 @@
         `• Phone: ${phone}\n` +
         `• Email: ${email}`;
 
-      const whatsappURL = `https://wa.me{BUSINESS_WHATSAPP}?text=${encodeURIComponent(message)}`;
-      window.open(whatsappURL, "_blank");
+     const whatsappURL = "https://whatsapp.com" + BUSINESS_WHATSAPP + "&text=" + encodeURIComponent(message);
+window.open(whatsappURL, "_blank");
+
 
       closeModal();
       e.target.reset();
