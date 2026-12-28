@@ -489,7 +489,7 @@
           </div>
           <div class="card-body">
             <h2 class="card-title">${car.title}</h2>
-            <div class="price">$${car.dailyRate} <span>/ day</span></div>
+            <div class="price">$${car.dailyRate} <span>/ week</span></div>
             <div class="specs">
               <span>${car.seats}</span>
               <span>•</span>
@@ -517,7 +517,7 @@
     function openBooking(title, rate) {
       selectedDailyRate = rate;
       modalTitle.textContent = title;
-      modalRate.textContent = `$${rate} / day`;
+      modalRate.textContent = `$${rate} / week`;
       calculateTotal();
       modal.classList.add("open");
       document.body.style.overflow = "hidden";
