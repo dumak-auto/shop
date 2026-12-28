@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Dumak Car Rentals — Fleet & Booking</title>
+  <title>Dumak Car Rentals — Weekly Fleet & Booking</title>
   <style>
     :root {
       --primary: #0f766e;
@@ -14,7 +14,6 @@
       --muted: #64748b;
       --border: #e2e8f0;
     }
-
     * {
       box-sizing: border-box;
       margin: 0;
@@ -22,7 +21,6 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-
     body {
       background: var(--bg);
       color: var(--text);
@@ -57,7 +55,6 @@
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
-
     .controls {
       max-width: 1200px;
       margin: 0 auto;
@@ -66,7 +63,6 @@
       flex-direction: column;
       gap: 0.75rem;
     }
-
     .search-box input {
       width: 100%;
       padding: 0.7rem 1rem;
@@ -79,7 +75,6 @@
     .search-box input:focus {
       border-color: var(--primary);
     }
-
     .filters {
       display: flex;
       gap: 0.5rem;
@@ -90,7 +85,6 @@
     .filters::-webkit-scrollbar {
       display: none;
     }
-
     .filter-btn {
       flex: 0 0 auto;
       min-height: 40px;
@@ -103,7 +97,8 @@
       font-size: 0.9rem;
       transition: 0.2s;
     }
-    .filter-btn.active, .filter-btn:hover {
+    .filter-btn.active,
+    .filter-btn:hover {
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
@@ -118,7 +113,6 @@
       grid-template-columns: 1fr;
       gap: 1.25rem;
     }
-
     .card {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -129,7 +123,6 @@
       flex-direction: column;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-
     .card-img-wrap {
       position: relative;
       width: 100%;
@@ -142,7 +135,6 @@
       object-fit: cover;
       display: block;
     }
-
     .badge {
       position: absolute;
       top: 0.75rem;
@@ -156,7 +148,6 @@
       padding: 0.25rem 0.65rem;
       border-radius: 6px;
     }
-
     .card-body {
       padding: 1.15rem;
       flex: 1;
@@ -179,7 +170,6 @@
       font-weight: 500;
       color: var(--muted);
     }
-
     .specs {
       display: flex;
       flex-wrap: wrap;
@@ -191,7 +181,6 @@
       padding: 0.65rem 0;
       margin-bottom: 1rem;
     }
-
     .btn {
       margin-top: auto;
       width: 100%;
@@ -208,7 +197,6 @@
     .btn:hover {
       background: var(--primary-hover);
     }
-
     .empty-state {
       grid-column: 1 / -1;
       text-align: center;
@@ -229,7 +217,6 @@
     .modal-overlay.open {
       display: flex;
     }
-
     .modal {
       background: #fff;
       border-radius: 18px 18px 0 0;
@@ -240,7 +227,6 @@
       max-height: 92vh;
       overflow-y: auto;
     }
-
     .close-btn {
       position: absolute;
       top: 0.75rem;
@@ -257,7 +243,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .modal h2 {
       font-size: 1.25rem;
       padding-right: 2.5rem;
@@ -268,19 +253,16 @@
       font-weight: 700;
       margin-bottom: 1rem;
     }
-
     .modal form {
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
     }
-
     .date-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0.65rem;
     }
-
     .field-group {
       display: flex;
       flex-direction: column;
@@ -291,15 +273,14 @@
       font-weight: 600;
       color: var(--muted);
     }
-
-    .modal input, .modal select {
+    .modal input,
+    .modal select {
       padding: 0.7rem;
       border: 1px solid var(--border);
       border-radius: 8px;
       font-size: 16px;
       width: 100%;
     }
-
     .total-box {
       background: #f0fdfa;
       border: 1px solid #ccfbf1;
@@ -310,6 +291,11 @@
       align-items: center;
       font-weight: 700;
       color: #115e59;
+    }
+    .weekly-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: -0.35rem;
     }
 
     @media (min-width: 640px) {
@@ -326,7 +312,6 @@
         padding: 1.75rem;
       }
     }
-
     @media (min-width: 1024px) {
       .controls {
         flex-direction: row;
@@ -349,16 +334,15 @@
   </style>
 </head>
 <body>
-
   <header>
     <h1>DUMAK BUSINESS Car Rentals</h1>
-    <p>Flexible daily and weekly rentals with unlimited mileage and instant booking.</p>
+    <p>Flexible weekly rentals with unlimited mileage and instant booking.</p>
   </header>
 
   <div class="controls-wrapper">
     <section class="controls">
       <div class="search-box">
-        <input type="search" id="searchInput" placeholder="Search model, seats, or fuel..." />
+        <input type="search" id="searchInput" placeholder="Search model, seats, or category..." />
       </div>
       <div class="filters" id="filterButtons">
         <button class="filter-btn active" data-category="all">All Fleet</button>
@@ -372,20 +356,20 @@
 
   <main class="catalogue" id="carGrid"></main>
 
-  <!-- Rental Booking Modal -->
+   <!-- Rental Booking Modal -->
   <div class="modal-overlay" id="bookingModal">
     <div class="modal">
       <button class="close-btn" id="closeModal" aria-label="Close">&times;</button>
       <h2 id="modalTitle">Reserve Vehicle</h2>
-      <div class="modal-rate" id="modalRate">$55 / week</div>
+      <div class="modal-rate" id="modalRate">$350 / week</div>
 
       <form id="bookingForm">
         <div class="field-group">
           <label for="pickupLoc">Pickup Location</label>
           <select id="pickupLoc" required>
-            <option value="Airport Terminal">Airport Terminal (DFW / DAL)</option>
-            <option value="Downtown Branch">City Branch 76131</option>
-            <option value="Northside Plaza">Kennedale 76060</option>
+            <option value="Airport Terminal (DFW / DAL)">Airport Terminal (DFW / DAL)</option>
+            <option value="City Branch 76131">City Branch 76131</option>
+            <option value="Kennedale 76060">Kennedale 76060</option>
           </select>
         </div>
 
@@ -395,33 +379,34 @@
             <input type="date" id="pickupDate" required />
           </div>
           <div class="field-group">
-            <label for="returnDate">Return Date</label>
+            <label for="returnDate">Return Date (Min 1 Week)</label>
             <input type="date" id="returnDate" required />
           </div>
         </div>
+        <div class="weekly-note">* Rentals are billed in 7-day weekly increments.</div>
 
         <div class="total-box">
-          <span id="daysLabel">Estimated Total (1 day)</span>
-          <span id="totalPrice">$55</span>
+          <span id="weeksLabel">Estimated Total (1 week)</span>
+          <span id="totalPrice">$350</span>
         </div>
 
         <input type="text" placeholder="Driver Full Name" required />
         <input type="email" placeholder="Email Address" required />
         <input type="tel" placeholder="Phone Number" required />
-        <button type="submit" class="btn">Confirm Reservation</button>
+        <button type="submit" class="btn">Confirm Weekly Reservation</button>
       </form>
     </div>
   </div>
 
-    <script>
+  <script>
     const fleet = [
-      { id: 1, title: "Nissan rogue", category: "SUV", dailyRate: 350, seats: "5 Seats", bags: "4 Bags", transmission: "Auto", image: "https://imgur.com/S6ek6MZ.jpg" },
-      { id: 2, title: "Ford Taurus", category: "Economy", dailyRate: 300, seats: "5 Seats", bags: "2 Bags", transmission: "Auto", image: "https://imgur.com/mgYarpp.jpg" },
-      { id: 2, title: "Hyundai Elantra", category: "Economy", dailyRate: 250, seats: "5 Seats", bags: "2 Bags", transmission: "Auto", image: "https://imgur.com/pmd8nXs.jpg" },
-      { id: 3, title: "BMW 5 Series", category: "Luxury", dailyRate: 115, seats: "5 Seats", bags: "3 Bags", transmission: "Auto", image: "https://unsplash.com" },
-      { id: 4, title: "Chrysler Pacifica", category: "Van", dailyRate: 85, seats: "7 Seats", bags: "5 Bags", transmission: "Auto", image: "https://unsplash.com" },
-      { id: 5, title: "Honda Civic Sedan", category: "Economy", dailyRate: 48, seats: "5 Seats", bags: "2 Bags", transmission: "Auto", image: "https://unsplash.com" },
-      { id: 6, title: "Chevrolet Tahoe 4WD", category: "SUV", dailyRate: 105, seats: "8 Seats", bags: "5 Bags", transmission: "Auto", image: "https://unsplash.com" }
+      { id: 1, title: "Nissan Rogue", category: "SUV", weeklyRate: 350, seats: "5 Seats", bags: "4 Bags", transmission: "Auto", image: "https://imgur.com" },
+      { id: 2, title: "Ford Taurus", category: "Economy", weeklyRate: 300, seats: "5 Seats", bags: "2 Bags", transmission: "Auto", image: "https://imgur.com" },
+      { id: 3, title: "Hyundai Elantra GT", category: "Economy", weeklyRate: 250, seats: "5 Seats", bags: "2 Bags", transmission: "Auto", image: "https://imgur.com" },
+      { id: 4, title: "BMW 5 Series", category: "Luxury", weeklyRate: 650, seats: "5 Seats", bags: "3 Bags", transmission: "Auto", image: "https://unsplash.com" },
+      { id: 5, title: "Chrysler Pacifica", category: "Van", weeklyRate: 480, seats: "7 Seats", bags: "5 Bags", transmission: "Auto", image: "https://unsplash.com" },
+      { id: 6, title: "Honda Civic Sedan", category: "Economy", weeklyRate: 275, seats: "5 Seats", bags: "2 Bags", transmission: "Auto", image: "https://unsplash.com" },
+      { id: 7, title: "Chevrolet Tahoe 4WD", category: "SUV", weeklyRate: 600, seats: "8 Seats", bags: "5 Bags", transmission: "Auto", image: "https://unsplash.com" }
     ];
 
     const grid = document.getElementById("carGrid");
@@ -432,47 +417,62 @@
     const modalRate = document.getElementById("modalRate");
     const pickupDate = document.getElementById("pickupDate");
     const returnDate = document.getElementById("returnDate");
-    const daysLabel = document.getElementById("daysLabel");
+    const weeksLabel = document.getElementById("weeksLabel");
     const totalPrice = document.getElementById("totalPrice");
 
     let activeCategory = "all";
-    let selectedDailyRate = 0;
+    let selectedWeeklyRate = 0;
 
-    // Set default dates (today & tomorrow)
-    const today = new Date();
-    const tomorrow = new Date(today);
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    const fmt = (d) => d.toISOString().split("T")[0];
+    // Helper to add days cleanly without timezone shift issues
+    function addDays(dateStr, days) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const date = new Date(y, m - 1, d);
+      date.setDate(date.getDate() + days);
+      const yy = date.getFullYear();
+      const mm = String(date.getMonth() + 1).padStart(2, "0");
+      const dd = String(date.getDate()).padStart(2, "0");
+      return `${yy}-${mm}-${dd}`;
+    }
 
-    pickupDate.min = fmt(today);
-    pickupDate.value = fmt(today);
-    returnDate.min = fmt(tomorrow);
-    returnDate.value = fmt(tomorrow);
+    // Set default dates (today & +7 days for 1 week)
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    const nextWeekStr = addDays(todayStr, 7);
+
+    pickupDate.min = todayStr;
+    pickupDate.value = todayStr;
+    returnDate.min = nextWeekStr;
+    returnDate.value = nextWeekStr;
 
     function calculateTotal() {
-      const start = new Date(pickupDate.value);
-      const end = new Date(returnDate.value);
-      const diff = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
-      const days = diff > 0 ? diff : 1;
-      daysLabel.textContent = `Estimated Total (${days} ${days === 1 ? "day" : "days"})`;
-      totalPrice.textContent = `$${days * selectedDailyRate}`;
+      const start = new Date(pickupDate.value + "T00:00:00");
+      const end = new Date(returnDate.value + "T00:00:00");
+      const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
+      const weeks = diffDays > 0 ? Math.ceil(diffDays / 7) : 1;
+
+      weeksLabel.textContent = `Estimated Total (${weeks} ${weeks === 1 ? "week" : "weeks"})`;
+      totalPrice.textContent = `$${weeks * selectedWeeklyRate}`;
     }
 
     pickupDate.addEventListener("change", () => {
-      if (returnDate.value <= pickupDate.value) {
-        const nextDay = new Date(pickupDate.value);
-        nextDay.setDate(nextDay.getDate() + 1);
-        returnDate.value = fmt(nextDay);
+      const minReturn = addDays(pickupDate.value, 7);
+      returnDate.min = minReturn;
+      if (returnDate.value < minReturn) {
+        returnDate.value = minReturn;
       }
       calculateTotal();
     });
+
     returnDate.addEventListener("change", calculateTotal);
 
     function renderFleet() {
       const term = searchInput.value.toLowerCase();
       const filtered = fleet.filter(car => {
         const matchesCat = activeCategory === "all" || car.category === activeCategory;
-        const matchesSearch = car.title.toLowerCase().includes(term) || car.seats.toLowerCase().includes(term);
+        const matchesSearch =
+          car.title.toLowerCase().includes(term) ||
+          car.seats.toLowerCase().includes(term) ||
+          car.category.toLowerCase().includes(term);
         return matchesCat && matchesSearch;
       });
 
@@ -489,7 +489,7 @@
           </div>
           <div class="card-body">
             <h2 class="card-title">${car.title}</h2>
-            <div class="price">$${car.dailyRate} <span>/ week</span></div>
+            <div class="price">$${car.weeklyRate} <span>/ week</span></div>
             <div class="specs">
               <span>${car.seats}</span>
               <span>•</span>
@@ -497,7 +497,7 @@
               <span>•</span>
               <span>${car.transmission}</span>
             </div>
-            <button class="btn" onclick="openBooking('${car.title}', ${car.dailyRate})">Rent Now</button>
+            <button class="btn" onclick="openBooking('${car.title}', ${car.weeklyRate})">Rent Weekly</button>
           </div>
         </article>
       `).join("");
@@ -515,7 +515,7 @@
     searchInput.addEventListener("input", renderFleet);
 
     function openBooking(title, rate) {
-      selectedDailyRate = rate;
+      selectedWeeklyRate = rate;
       modalTitle.textContent = title;
       modalRate.textContent = `$${rate} / week`;
       calculateTotal();
@@ -529,12 +529,18 @@
     }
 
     document.getElementById("closeModal").onclick = closeModal;
-    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+    modal.onclick = (e) => {
+      if (e.target === modal) closeModal();
+    };
+
     document.getElementById("bookingForm").onsubmit = (e) => {
       e.preventDefault();
-      alert(`Reservation confirmed for ${modalTitle.textContent}! Total: ${totalPrice.textContent}`);
+      alert(`Weekly reservation confirmed for ${modalTitle.textContent}! Total: ${totalPrice.textContent}`);
       closeModal();
       e.target.reset();
+      pickupDate.value = todayStr;
+      returnDate.min = nextWeekStr;
+      returnDate.value = nextWeekStr;
     };
 
     renderFleet();
